@@ -5,7 +5,7 @@ from sqlalchemy import Boolean, Integer, String, DateTime
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
-from app.core.db.database import Base
+from ..core.db.database import Base
 
 
 class Patient(Base):

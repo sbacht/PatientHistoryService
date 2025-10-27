@@ -100,3 +100,81 @@ def current_user_dict():
         "name": fake.name(),
         "is_superuser": False,
     }
+
+
+@pytest.fixture
+def sample_patient_data():
+    """Generate sample patient data for tests."""
+    return {
+        "patient_id": fake.random_int(min=10000, max=99999),
+        "personal_data": {
+            "first_name": fake.first_name(),
+            "last_name": fake.last_name(),
+            "date_of_birth": "1985-06-20",
+            "gender_code": fake.random_element(elements=("M", "F", "D")),
+            "nationality": "German",
+        },
+        "contact_data": {
+            "address_street": fake.street_address(),
+            "address_zip_code": fake.postcode(),
+            "address_city": fake.city(),
+        },
+        "billing_and_insurance": {
+            "insurance_type": "GKV",
+            "insurance_provider": "Techniker Krankenkasse (TK)",
+            "insurance_number": f"T{fake.random_int(min=1000000000, max=9999999999)}",
+        },
+        "clinical_context": {
+            "internal_patient_id": f"MRN-{fake.bothify(text='??####', letters='ABCDEF')}",
+            "allergies": "Penicillin, Latex",
+            "blood_group": fake.random_element(elements=("A+", "A-", "B+", "B-", "AB+", "AB-", "0+", "0-")),
+            "comorbidities_flag": fake.boolean(),
+            "current_medication_flag": fake.boolean(),
+        },
+        "administrative": {
+            "data_protection_consent": True,
+            "created_at": fake.iso8601(),
+        },
+    }
+
+
+@pytest.fixture
+def sample_patient_read(sample_patient_data):
+    """Generate a sample PatientRead object."""
+    from src.app.schemas.patient import PatientRead
+
+    return PatientRead(
+        id=1,
+        **sample_patient_data,
+        created_at=fake.date_time(),
+        updated_at=None,
+    )
+
+
+@pytest.fixture
+def sample_interaction_data():
+    """Generate sample interaction data for tests."""
+    return {
+        "interaction_id": fake.random_int(min=100, max=9999),
+        "type_id": fake.random_int(min=1, max=7),
+        "interaction_date": fake.iso8601(),
+        "notes": "Patient presented with flu-like symptoms. Treatment recommended.",
+        "status_id": fake.random_int(min=1, max=5),
+        "ebm_gop_code": "03220",
+        "created_by_user_id": fake.random_int(min=1, max=100),
+        "last_modified_at": fake.iso8601(),
+    }
+
+
+@pytest.fixture
+def sample_interaction_read(sample_interaction_data):
+    """Generate a sample InteractionRead object."""
+    from src.app.schemas.interaction import InteractionRead
+
+    return InteractionRead(
+        id=1,
+        patient_id=12345,
+        **sample_interaction_data,
+        created_at=fake.date_time(),
+        updated_at=None,
+    )
